@@ -1,4 +1,4 @@
-# Bitácora individual — Evidencia 2
+# Bitácora individual — Observatorio Energía y Clima
 
 ## Identificación
 
@@ -7,7 +7,7 @@
 | Estudiante | Andrés Mejía Peláez |
 | Usuario de GitHub | `amdrez22IUD` |
 | Rol en el equipo | Analytics Engineer |
-| Evidencia | EA2: Calidad de datos y modelo dimensional |
+| Evidencia | EA2: Calidad de datos y modelo dimensional; EA3: Entrega final |
 
 ## Actividades y aportes
 
@@ -40,4 +40,31 @@ El trabajo conectó las reglas de calidad con el modelo analítico: conservar la
 
 ## Pendientes individuales de entrega
 
-- Enlace al video individual de sustentación: pendiente de agregar.
+- Video individual de sustentación EA2: [ver video](https://drive.google.com/file/d/1m8cGoIUgWz3OU7RlUB35Z9nHFCqZxwLN/view?usp=drive_link).
+
+## Evidencia 3 — entrega final
+
+| Campo | Detalle |
+|---|---|
+| Rol en semanas 5–7 | BI Analyst |
+| Rama de trabajo | `feat/entrega-final` |
+
+### Aportes preparados
+
+| Fecha | Actividad | Resultado |
+|---|---|---|
+| 2026-11-28 | Preparé la publicación del dashboard en Streamlit Community Cloud con un snapshot versionado de las tablas oro y una ruta de respaldo cuando no está disponible la base DuckDB local. | La app puede cargar los Parquet de `dashboard/data/gold/`; se añadieron pruebas de selección de la fuente. |
+| 2026-11-28 | Construí un generador reproducible del informe ejecutivo desde la capa oro y el reporte de calidad. | `docs/informe_final.pdf` contiene 10 páginas, una sección y evidencia gráfica para cada pregunta de negocio. |
+| 2026-11-28 | Actualicé la documentación de la entrega final, los hallazgos, las limitaciones, el uso de IA y la rotación de roles. | El README enlaza el informe, documenta la ejecución y deja pendiente solo el enlace público tras desplegar la app. |
+
+### Validación y estado de publicación
+
+- `python -m pytest -q`: 48 pruebas aprobadas.
+- `python -m src.generar_informe_final`: PDF generado; se verificaron 10 páginas.
+- GitHub Actions: la primera ejecución integral en `main` terminó correctamente; la extracción de bronce tomó aproximadamente 26 minutos.
+- La rama sigue en revisión local; no se ha hecho commit ni push de esta entrega.
+
+### Pendientes individuales
+
+- Revisar los aportes y publicar el dashboard en Streamlit Community Cloud después del merge; agregar el enlace público al README.
+- Registrar los commits y el PR individuales requeridos, completar el video de sustentación EA3 y publicar la etiqueta `final` al cerrar la entrega.

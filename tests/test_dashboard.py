@@ -88,3 +88,15 @@ def test_dashboard_usa_parquet_exportados_si_no_hay_base_duckdb(monkeypatch, tmp
     monkeypatch.delenv("OBSERVATORIO_DB_PATH", raising=False)
 
     assert _ruta_base_datos() == directorio_oro
+
+
+def test_dashboard_usa_snapshot_del_repositorio_si_no_hay_artifact_local(
+    monkeypatch, tmp_path
+):
+    directorio_oro = tmp_path / "dashboard" / "data" / "gold"
+    directorio_oro.mkdir(parents=True)
+    (directorio_oro / "dim_fecha.parquet").touch()
+    monkeypatch.setattr("dashboard.app.RAIZ", tmp_path)
+    monkeypatch.delenv("OBSERVATORIO_DB_PATH", raising=False)
+
+    assert _ruta_base_datos() == directorio_oro

@@ -2,16 +2,18 @@
 
 > Proyecto Integrado IV – Integración de Información · IU Digital de Antioquia · 2026-2
 
-El proyecto reúne información pública del mercado eléctrico colombiano y del clima, junto con datos internos de ventas. La actividad 2 agrega limpieza y validación de la capa plata y un esquema estrella en DuckDB/dbt para análisis de energía, mercado y clima.
+El Observatorio integra información pública del mercado eléctrico colombiano y del clima con datos de ventas de EnerAndes. La entrega final automatiza el pipeline bronce–plata–oro, publica un dashboard de negocio y presenta hallazgos y recomendaciones para la gerencia.
 
 ## Integrantes
 
-| Nombre | Usuario GitHub | Rol |
-| --- | --- | --- |
-| Andres Cuenta Personal | amdrez22 | Líder técnico / Data Engineer |
-| Andres Mejia Pelaez | amdrez22IUD | Analytics Engineer |
-|  |  | Data Quality Analyst |
-|  |  | BI Analyst / Storyteller |
+| Nombre | Usuario GitHub | Rol semanas 1–4 | Rol semanas 5–7 |
+| --- | --- | --- | --- |
+| Andrés Cuenta Personal | `amdrez22` | Data Engineer | Data Quality Analyst |
+| Andrés Mejía Peláez | `amdrez22IUD` | Analytics Engineer | BI Analyst |
+
+## Objetivo de la entrega final
+
+Ejecutar de forma automatizada y verificable la extracción, limpieza y modelado dimensional de datos de energía y clima; responder las preguntas de negocio con seis visualizaciones del dashboard; y comunicar los hallazgos, límites y recomendaciones accionables en un informe para EnerAndes.
 
 ## Fuentes de datos
 
@@ -31,6 +33,7 @@ NASA POWER se integra porque no requiere credenciales y aporta radiación solar,
 ```text
 consultas/       Consultas SQL de ejemplo para DuckDB
   oro/           Consultas de negocio sobre el esquema estrella
+dashboard/       Aplicación Streamlit, capturas y snapshot público de oro
 data/
   bronze/        Parquet descargados (no versionados)
   silver/        Tablas limpias y cuarentenas (no versionadas)
@@ -48,10 +51,13 @@ src/
   config.py      Fechas, URLs, parámetros y rutas centrales
   pipeline.py    Extracción de las fuentes a bronce
   transformar.py Construcción reproducible de plata y oro
+  generar_informe_final.py Generación del informe PDF desde DuckDB y calidad
   documentar_datos.py Exportación de muestras públicas y perfilamiento de bronce
   consultar.py   Ejecución de las consultas SQL
   perfilamiento.py Perfil reproducible de data/sample/
 docs/            Reportes de calidad, perfilamiento y documentación dimensional
+  informe_final.pdf Informe ejecutivo de hallazgos (10 páginas)
+.github/workflows/pipeline.yml Pipeline automatizado con GitHub Actions
 tests/           Pruebas automatizadas con pytest
 ```
 
@@ -83,9 +89,13 @@ python -m src.perfilamiento
 python -m src.transformar
 python -m src.consultar
 python -m pytest
+python -m src.exportar_oro
+python -m src.generar_informe_final
 ```
 
 `python -m src.pipeline` crea o actualiza los archivos bronce y puede tardar varios minutos. Con esos datos disponibles, `python -m src.transformar` ejecuta la limpieza de EnerAndes, XM, IDEAM, NOAA y NASA POWER, valida las tablas con Pandera, actualiza el reporte de calidad y ejecuta `dbt build` para crear plata y oro. Es el comando único para reproducir las transformaciones; no descarga datos de Internet.
+
+`python -m src.generar_informe_final` genera `docs/informe_final.pdf` desde la base oro local y el reporte de calidad. Ejecútalo después de construir las capas plata y oro.
 
 `src.documentar_datos` exporta a `data/sample/` las primeras 200 filas de cada Parquet disponible, incluidas las salidas de EnerAndes, y genera `docs/perfilamiento.md`. Vuelve a ejecutar este comando después de cada extracción para actualizar las muestras y el perfilamiento. El pipeline omite los Parquet existentes; para descargarlos de nuevo:
 
@@ -161,7 +171,7 @@ La columna de generación conserva la unidad tal como la entrega XM; el resultad
 
 ## Dashboard Streamlit
 
-El dashboard lee los modelos de oro de `data/observatorio.duckdb`. Primero construye las capas y luego inicia la aplicación:
+El dashboard lee los modelos de oro de `data/observatorio.duckdb`. Si esa base no existe, también puede consultar el snapshot Parquet publicado en `dashboard/data/gold/`. Para ejecutarlo localmente, primero construye las capas y luego inicia la aplicación:
 
 ```powershell
 python -m src.pipeline
@@ -176,6 +186,21 @@ La historia local de embalses comienza en enero de 2024, así que no permite com
 ![Vista principal del dashboard](dashboard/dashboard.png)
 
 ![Análisis de clima y precio](dashboard/clima.png)
+
+## Hallazgos e informe final
+
+El informe completo, con contexto, arquitectura, calidad, una sección para cada pregunta de negocio, gráficos, recomendaciones y limitaciones, está en [docs/informe_final.pdf](docs/informe_final.pdf). El modelo dimensional se documenta en [docs/modelo_dimensional.md](docs/modelo_dimensional.md) y el detalle de columnas está en [docs/diccionario_datos.md](docs/diccionario_datos.md).
+
+Hallazgos principales de las tablas oro disponibles:
+
+- **Riesgo hídrico:** el volumen útil mensual llegó a **30,7 % en abril de 2024** y a **84,4 % en noviembre de 2025**. La serie XM comienza en 2024, por lo que no permite comparar numéricamente con 2015–2016 ni con todo 2023.
+- **Clima y precio:** la mayor correlación ONI–precio en rezagos de 0–6 meses fue **r = 0,37 a dos meses**. Es una asociación descriptiva, no evidencia causal.
+- **Generación:** la participación hidráulica reportada fue **63,0 % durante El Niño, 81,6 % durante La Niña y 75,0 % en Neutral**; los grupos incluyen 8, 3 y 22 meses, respectivamente.
+- **Demanda:** la hora pico promedio fue **20:00**, con aproximadamente **10,91 millones** de unidades reportadas; el menor promedio fue a las 04:00.
+- **Ventas y modalidad:** **22,2 %** de la energía se reportó como Bolsa y **77,8 %** como Contrato. Medellín concentra el mayor volumen absoluto de ventas en Bolsa, pero su porcentaje dentro del municipio es cercano al promedio.
+- **Pregunta del equipo:** el volumen útil y la generación hidráulica promedio fueron mayores en los meses clasificados como La Niña; la cobertura de solo 3 meses de esa fase impide inferir causalidad o generalizar la diferencia.
+
+El enlace público del dashboard se agregará después de publicar la app en Streamlit Community Cloud. Mientras tanto, el código, las capturas y el snapshot Parquet están en este repositorio.
 
 ## Pipeline automatizado
 
@@ -194,14 +219,18 @@ python -m src.exportar_oro
 
 Para usar un artefacto en el dashboard, descarga el artefacto más reciente desde **Actions** y extrae sus archivos Parquet en `data/gold/`. Si no existe `data/observatorio.duckdb`, Streamlit consulta esas tablas Parquet mediante DuckDB.
 
+### Publicación web del dashboard
+
+La aplicación se puede publicar gratis en [Streamlit Community Cloud](https://share.streamlit.io/), conectando la cuenta de GitHub y seleccionando este repositorio, la rama `main` y `dashboard/app.py`. Configura Python 3.13 en las opciones avanzadas. La carpeta `dashboard/data/gold/` contiene el snapshot Parquet versionado que usa la aplicación desplegada; no requiere secretos ni el archivo DuckDB.
+
+Para actualizar el snapshot público, descarga los Parquet del artefacto de una ejecución exitosa de Actions, reemplaza los archivos de `dashboard/data/gold/` y sube ese cambio a `main`. La ejecución programada puede desactivarse después de reunir las ejecuciones exitosas requeridas; el snapshot del repositorio seguirá disponible para la aplicación.
+
 ### Videos de sustentación EA2
 
 | Integrante | Enlace |
 |---|---|
-| Andres Cuenta Personal | Pendiente |
-| Andres Mejia Pelaez | [Video de sustentación EA2](https://drive.google.com/file/d/1m8cGoIUgWz3OU7RlUB35Z9nHFCqZxwLN/view?usp=drive_link) |
-| Data Quality Analyst | Pendiente |
-| BI Analyst / Storyteller | Pendiente |
+| Andrés Cuenta Personal | Pendiente |
+| Andrés Mejía Peláez | [Video de sustentación EA2](https://drive.google.com/file/d/1m8cGoIUgWz3OU7RlUB35Z9nHFCqZxwLN/view?usp=drive_link) |
 
 ## Pruebas
 
@@ -219,6 +248,13 @@ Cada integrante debe registrar al menos tres commits propios, abrir al menos un 
 
 La bitácora individual de Andrés Mejía Peláez está en [docs/bitacoras/Mejia_Andres.md](docs/bitacoras/Mejia_Andres.md).
 
+Al finalizar la revisión y el merge de esta entrega, crear y publicar la etiqueta requerida:
+
+```powershell
+git tag final
+git push origin final
+```
+
 ### Sustentación de la actividad 1
 
 [Ver el video de sustentación](https://drive.google.com/file/d/1nc-ePc2dakYezfVAF5iRt7wP4uL8f6E9/view?usp=sharing).
@@ -232,4 +268,4 @@ git push origin ea2
 
 ## Uso de IA
 
-Se utilizó GitHub Copilot como apoyo para implementar y revisar extractores, pruebas y documentación. El equipo debe revisar los cambios, validar las fuentes y declarar el uso de IA de acuerdo con las reglas de la asignatura.
+Se utilizó GitHub Copilot en VS Code como apoyo para implementar y revisar extractores, reglas de calidad, pruebas, el dashboard Streamlit y la documentación, incluido el informe de hallazgos. El equipo verificó los resultados con pytest, dbt y las consultas sobre la capa oro; las conclusiones se limitan a la cobertura y calidad de los datos disponibles.
