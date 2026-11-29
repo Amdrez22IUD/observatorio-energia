@@ -33,9 +33,13 @@ def _ruta_base_datos() -> Path:
     ruta = Path(configurada)
     ruta = ruta if ruta.is_absolute() else RAIZ / ruta
     if not ruta.is_file() and "OBSERVATORIO_DB_PATH" not in os.environ:
-        parquet_oro = RAIZ / "data" / "gold"
-        if any(parquet_oro.glob("*.parquet")):
-            return parquet_oro
+        directorios_parquet = (
+            RAIZ / "data" / "gold",
+            RAIZ / "dashboard" / "data" / "gold",
+        )
+        for directorio in directorios_parquet:
+            if any(directorio.glob("*.parquet")):
+                return directorio
     return ruta
 
 
