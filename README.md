@@ -200,7 +200,7 @@ Hallazgos principales de las tablas oro disponibles:
 - **Ventas y modalidad:** **22,2 %** de la energía se reportó como Bolsa y **77,8 %** como Contrato. Medellín concentra el mayor volumen absoluto de ventas en Bolsa, pero su porcentaje dentro del municipio es cercano al promedio.
 - **Pregunta del equipo:** el volumen útil y la generación hidráulica promedio fueron mayores en los meses clasificados como La Niña; la cobertura de solo 3 meses de esa fase impide inferir causalidad o generalizar la diferencia.
 
-El enlace público del dashboard se agregará después de publicar la app en Streamlit Community Cloud. Mientras tanto, el código, las capturas y el snapshot Parquet están en este repositorio.
+El dashboard está publicado en [Streamlit Community Cloud](https://observatorio-energia-n6vzpwxnqbj3wfrnwmqt5u.streamlit.app/). El código, las capturas y el snapshot Parquet están en este repositorio.
 
 ## Pipeline automatizado
 
