@@ -1,0 +1,61 @@
+import pandas as pd
+import pytest
+
+from dashboard.metrics import (
+    correlaciones_rezagadas,
+    participacion_generacion,
+    valor_referencial_contrato_en_bolsa,
+)
+
+
+def test_participacion_generacion_calcula_porcentajes_mensuales():
+    datos = pd.DataFrame([
+        {"mes": "2026-01-01", "fuente": "Hidráulica", "generacion_reportada": 75.0},
+        {"mes": "2026-01-01", "fuente": "Solar", "generacion_reportada": 25.0},
+    ])
+
+    resultado = participacion_generacion(datos)
+
+    assert resultado.loc["2026-01-01", "Hidráulica"] == pytest.approx(75.0)
+    assert resultado.loc["2026-01-01", "Solar"] == pytest.approx(25.0)
+    assert resultado.sum(axis=1).iloc[0] == pytest.approx(100.0)
+
+
+def test_correlacion_rezagada_alinea_clima_previo_con_precio_actual():
+    datos = pd.DataFrame({
+        "mes": pd.date_range("2026-01-01", periods=4, freq="MS"),
+        "oni": [0.0, 0.1, 0.2, 0.3],
+        "precipitacion_mm": [10.0, 20.0, 30.0, 40.0],
+        "precio_bolsa_promedio": [100.0, 200.0, 300.0, 400.0],
+    })
+
+    resultado = correlaciones_rezagadas(datos, rezago_meses=1)
+
+    assert resultado["precipitacion"] == pytest.approx((1.0, 3))
+
+
+def test_valor_referencial_usa_solo_energia_contratada():
+    ventas = pd.DataFrame([
+        {
+            "mes": pd.Timestamp("2026-01-01"),
+            "tipo_compra": "Contrato",
+            "energia_kwh": 100.0,
+            "valor_cop": 50_000.0,
+        },
+        {
+            "mes": pd.Timestamp("2026-01-01"),
+            "tipo_compra": "Bolsa",
+            "energia_kwh": 25.0,
+            "valor_cop": 10_000.0,
+        },
+    ])
+    precios = pd.DataFrame([{
+        "mes": pd.Timestamp("2026-01-01"),
+        "precio_bolsa_promedio": 300.0,
+    }])
+
+    resultado = valor_referencial_contrato_en_bolsa(ventas, precios)
+
+    assert resultado.loc[0, "energia_contrato_kwh"] == pytest.approx(100.0)
+    assert resultado.loc[0, "valor_referencial_bolsa_cop"] == pytest.approx(30_000.0)
+    assert "diferencia_referencial_cop" not in resultado.columns

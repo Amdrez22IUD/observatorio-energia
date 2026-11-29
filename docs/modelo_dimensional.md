@@ -15,6 +15,9 @@ erDiagram
     DIM_FECHA ||--o{ FACT_GENERACION_RECURSO : "fecha_id"
     DIM_HORA ||--o{ FACT_GENERACION_RECURSO : "hora_id"
     DIM_RECURSO ||--o{ FACT_GENERACION_RECURSO : "codigo_recurso"
+    DIM_FECHA ||--o{ FACT_HIDROLOGIA_DIARIA : "fecha_id"
+    DIM_FECHA ||--o{ FACT_PRECIPITACION_DIARIA : "fecha_id"
+    DIM_ESTACION ||--o{ FACT_PRECIPITACION_DIARIA : "codigo_estacion"
 ```
 
 ## Grano de las tablas de hechos
@@ -24,6 +27,8 @@ erDiagram
 | `fact_ventas_mensual` | Una fila por mes, municipio, segmento y tipo de compra. | Energía en kWh, valor facturado en COP y clientes reportados. |
 | `fact_mercado_horario` | Una fila por fecha, hora y código de mercado. | Precio de bolsa y demanda de XM. |
 | `fact_generacion_recurso` | Una fila por fecha, hora y código de recurso/planta. | Generación reportada por XM. |
+| `fact_hidrologia_diaria` | Una fila por fecha y sistema XM. | Porcentaje de volumen útil y aportes diarios. |
+| `fact_precipitacion_diaria` | Una fila por fecha y estación IDEAM. | Precipitación diaria en milímetros. |
 
 ## Dimensiones
 
@@ -35,6 +40,7 @@ erDiagram
 | `dim_municipio` | Un municipio DIVIPOLA. | Contextualizar las ventas de EnerAndes. |
 | `dim_segmento` | Un segmento de cliente. | Clasificar las ventas por tipo de cliente. |
 | `dim_recurso` | Un código XM. | Describir plantas y otros recursos de generación. |
+| `dim_estacion` | Un código de estación IDEAM. | Localizar observaciones climáticas por municipio y coordenadas. |
 
 Los códigos de generación que no aparecen en la instantánea actual de
 `ListadoRecursos` se conservan en `dim_recurso` con `en_catalogo = false` y

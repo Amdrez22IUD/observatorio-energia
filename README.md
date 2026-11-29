@@ -159,6 +159,24 @@ Los clientes son sumas de los valores reportados en cada venta mensual, no un co
 
 La columna de generación conserva la unidad tal como la entrega XM; el resultado es una suma, no una conversión de unidades.
 
+## Dashboard Streamlit
+
+El dashboard lee los modelos de oro de `data/observatorio.duckdb`. Primero construye las capas y luego inicia la aplicación:
+
+```powershell
+python -m src.pipeline
+python -m src.transformar
+python -m streamlit run dashboard/app.py
+```
+
+Incluye filtros de fecha, fase ENSO, municipio y segmento, y visualizaciones para las cinco preguntas del reto y la pregunta propia del equipo: volumen útil; relación ONI/lluvia/precio con rezagos; mezcla de generación; patrones de demanda y hora pico; exposición comercial por modalidad, municipio y segmento; y relación entre embalses, generación hidráulica y ENSO.
+
+La historia local de embalses comienza en enero de 2024, así que no permite comparar con El Niño 2015–2016 ni con todo 2023. La lluvia IDEAM disponible empieza en enero de 2025 y no contiene delimitación de cuencas. Las ventas reportan valores facturados, no costos de compra ni tarifas contractuales; la valoración al precio spot es referencial, no un costo o ahorro real.
+
+![Vista principal del dashboard](dashboard/dashboard.png)
+
+![Análisis de clima y precio](dashboard/clima.png)
+
 ### Videos de sustentación EA2
 
 | Integrante | Enlace |

@@ -48,6 +48,7 @@ select
     extract(day from calendario.fecha)::integer as dia,
     extract(isodow from calendario.fecha)::integer as dia_semana_num,
     strftime(calendario.fecha, '%A') as dia_semana,
+    noaa.oni,
     coalesce(noaa.fase_enso, 'Neutral') as fase_enso
 from calendario
 left join {{ ref('stg_noaa_oni') }} as noaa
