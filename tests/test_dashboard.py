@@ -1,6 +1,9 @@
+import duckdb
 import pandas as pd
 import pytest
 
+from dashboard.app import _ruta_base_datos
+from dashboard.conexion import conectar_oro
 from dashboard.metrics import (
     correlaciones_rezagadas,
     participacion_generacion,
@@ -59,3 +62,29 @@ def test_valor_referencial_usa_solo_energia_contratada():
     assert resultado.loc[0, "energia_contrato_kwh"] == pytest.approx(100.0)
     assert resultado.loc[0, "valor_referencial_bolsa_cop"] == pytest.approx(30_000.0)
     assert "diferencia_referencial_cop" not in resultado.columns
+
+
+def test_dashboard_puede_consultar_tablas_parquet_exportadas(tmp_path):
+    conexion = duckdb.connect(":memory:")
+    conexion.execute("CREATE TABLE dim_fecha(fecha_id INTEGER, anio INTEGER)")
+    conexion.execute("INSERT INTO dim_fecha VALUES (20260101, 2026)")
+    conexion.execute(
+        "COPY dim_fecha TO ? (FORMAT PARQUET)", [str(tmp_path / "dim_fecha.parquet")]
+    )
+    conexion.close()
+
+    conexion = conectar_oro(tmp_path)
+    try:
+        assert conexion.execute("SELECT anio FROM dim_fecha").fetchall() == [(2026,)]
+    finally:
+        conexion.close()
+
+
+def test_dashboard_usa_parquet_exportados_si_no_hay_base_duckdb(monkeypatch, tmp_path):
+    directorio_oro = tmp_path / "data" / "gold"
+    directorio_oro.mkdir(parents=True)
+    (directorio_oro / "dim_fecha.parquet").touch()
+    monkeypatch.setattr("dashboard.app.RAIZ", tmp_path)
+    monkeypatch.delenv("OBSERVATORIO_DB_PATH", raising=False)
+
+    assert _ruta_base_datos() == directorio_oro
