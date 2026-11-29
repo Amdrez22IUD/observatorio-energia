@@ -177,6 +177,23 @@ La historia local de embalses comienza en enero de 2024, así que no permite com
 
 ![Análisis de clima y precio](dashboard/clima.png)
 
+## Pipeline automatizado
+
+[![Pipeline de datos](https://github.com/Amdrez22IUD/observatorio-energia/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/Amdrez22IUD/observatorio-energia/actions/workflows/pipeline.yml)
+
+GitHub Actions ejecuta el pipeline al actualizar `main`, cada día a las 10:00 UTC y cuando se inicia manualmente desde la pestaña **Actions**. El workflow descarga bronce, transforma y valida plata, ejecuta `dbt build` y `pytest`, y publica las tablas de oro como el artefacto `tablas-oro-*` durante siete días.
+
+Para reproducirlo localmente:
+
+```powershell
+python -m src.pipeline
+python -m src.transformar
+python -m pytest -q
+python -m src.exportar_oro
+```
+
+Para usar un artefacto en el dashboard, descarga el artefacto más reciente desde **Actions** y extrae sus archivos Parquet en `data/gold/`. Si no existe `data/observatorio.duckdb`, Streamlit consulta esas tablas Parquet mediante DuckDB.
+
 ### Videos de sustentación EA2
 
 | Integrante | Enlace |

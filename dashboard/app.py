@@ -4,7 +4,6 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 import streamlit as st
 
@@ -12,6 +11,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
+from dashboard.conexion import conectar_oro
 from dashboard.metrics import (
     correlaciones_rezagadas,
     participacion_generacion,
@@ -31,7 +31,12 @@ from dashboard.queries import (
 def _ruta_base_datos() -> Path:
     configurada = os.getenv("OBSERVATORIO_DB_PATH", "data/observatorio.duckdb")
     ruta = Path(configurada)
-    return ruta if ruta.is_absolute() else RAIZ / ruta
+    ruta = ruta if ruta.is_absolute() else RAIZ / ruta
+    if not ruta.is_file() and "OBSERVATORIO_DB_PATH" not in os.environ:
+        parquet_oro = RAIZ / "data" / "gold"
+        if any(parquet_oro.glob("*.parquet")):
+            return parquet_oro
+    return ruta
 
 
 def _numero(valor: float, decimales: int = 0) -> str:
@@ -52,7 +57,7 @@ def _cargar_vistas(
     segmentos: tuple[str, ...],
     municipio_estacion: str | None,
 ) -> dict[str, object]:
-    conexion = duckdb.connect(ruta, read_only=True)
+    conexion = conectar_oro(ruta)
     try:
         hidrologia = consultar_hidrologia_mensual(conexion, inicio, fin, fases)
         clima_precio = consultar_clima_precio_mensual(
@@ -86,7 +91,7 @@ def _cargar_vistas(
 
 @st.cache_data(ttl=600, show_spinner=False)
 def _cargar_opciones(ruta: str) -> dict[str, object]:
-    conexion = duckdb.connect(ruta, read_only=True)
+    conexion = conectar_oro(ruta)
     try:
         return obtener_opciones(conexion)
     finally:
@@ -103,9 +108,12 @@ def _mostrar_dashboard() -> None:
     st.caption("Dashboard de negocio conectado a la capa oro en DuckDB.")
 
     ruta = _ruta_base_datos()
-    if not ruta.is_file():
-        st.error(f"No existe la base de datos oro: `{ruta}`.")
+    if not ruta.is_file() and not ruta.is_dir():
+        st.error(f"No existe la base de datos ni el directorio de tablas oro: `{ruta}`.")
         st.code("python -m src.pipeline\npython -m src.transformar")
+        st.stop()
+    if ruta.is_dir() and not any(ruta.glob("*.parquet")):
+        st.error(f"No hay archivos Parquet de oro en: `{ruta}`.")
         st.stop()
 
     opciones = _cargar_opciones(str(ruta))
