@@ -37,6 +37,12 @@ models:
       - name: codigo_recurso
         data_tests: [unique, not_null]
 
+  - name: dim_estacion
+    description: "Estaciones de IDEAM que aparecen en precipitación o temperatura. Grano: una estación."
+    columns:
+      - name: codigo_estacion
+        data_tests: [unique, not_null]
+
   - name: fact_ventas_mensual
     description: "Ventas de energía 2023–2026. Grano: mes, municipio, segmento y tipo de compra."
     columns:
@@ -116,3 +122,35 @@ models:
               arguments:
                 to: ref('dim_recurso')
                 field: codigo_recurso
+
+  - name: fact_hidrologia_diaria
+    description: "Volumen útil y aportes agregados del sistema. Grano: una fecha y sistema."
+    columns:
+      - name: fecha_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: fecha_id
+      - name: codigo_sistema
+        data_tests: [not_null]
+
+  - name: fact_precipitacion_diaria
+    description: "Precipitación observada por estación IDEAM. Grano: una fecha y estación."
+    columns:
+      - name: fecha_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: fecha_id
+      - name: codigo_estacion
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_estacion')
+                field: codigo_estacion

@@ -10,6 +10,8 @@ sources:
       - name: xm_demanda_horaria
       - name: xm_generacion_recurso_horaria
       - name: xm_listado_recursos
+      - name: xm_embalses_diarios
+      - name: xm_aportes_energia_diarios
       - name: ideam_precipitacion_diaria
       - name: ideam_temperatura_diaria
       - name: noaa_oni_mensual

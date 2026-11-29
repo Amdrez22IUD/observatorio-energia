@@ -24,6 +24,7 @@ Los tipos corresponden a DuckDB después de ejecutar `dbt build`.
 | `dia` | INTEGER | Día del mes. | Derivado de `fecha`. |
 | `dia_semana_num` | INTEGER | Día ISO de semana, de 1 a 7. | Derivado de `fecha`. |
 | `dia_semana` | VARCHAR | Nombre del día de semana. | Derivado de `fecha`. |
+| `oni` | DOUBLE | Índice Oceánico de El Niño para el mes. | `noaa_oni_mensual.oni`. |
 | `fase_enso` | VARCHAR | El Niño, La Niña o Neutral para el mes. | `noaa_oni_mensual.fase_enso`; Neutral si no hay registro. |
 
 ## `dim_hora`
@@ -95,3 +96,31 @@ Los tipos corresponden a DuckDB después de ejecutar `dbt build`.
 | `hora_id` | BIGINT | Llave a `dim_hora`, de 1 a 24. | Hora de XM. |
 | `codigo_recurso` | VARCHAR | Llave a `dim_recurso`. | `xm_generacion_recurso_horaria.codigo_recurso`. |
 | `generacion` | DOUBLE | Generación reportada por XM para el recurso y hora. | `xm_generacion_recurso_horaria.generacion`. |
+
+## `dim_estacion`
+
+| Columna | Tipo | Descripción | Origen |
+|---|---|---|---|
+| `codigo_estacion` | VARCHAR | Identificador único de estación IDEAM. | IDEAM precipitación y temperatura. |
+| `nombre_estacion` | VARCHAR | Nombre reportado para la estación. | IDEAM precipitación o temperatura. |
+| `municipio` | VARCHAR | Municipio asociado a la estación. | IDEAM precipitación o temperatura. |
+| `latitud` | DOUBLE | Coordenada de latitud reportada. | IDEAM precipitación o temperatura. |
+| `longitud` | DOUBLE | Coordenada de longitud reportada. | IDEAM precipitación o temperatura. |
+
+## `fact_hidrologia_diaria`
+
+| Columna | Tipo | Descripción | Origen |
+|---|---|---|---|
+| `fecha_id` | INTEGER | Llave al día en `dim_fecha`. | Fecha de XM. |
+| `codigo_sistema` | VARCHAR | Código del sistema reportado por XM. | `xm_embalses_diarios.id` / `xm_aportes_energia_diarios.id`. |
+| `porcentaje_util` | DOUBLE | Fracción de volumen útil reportada por XM, entre 0 y 1. | `xm_embalses_diarios.porcentaje_util`. |
+| `aportes_energia` | DOUBLE | Aportes energéticos reportados por XM, en su unidad fuente. | `xm_aportes_energia_diarios.aportes_energia`. |
+
+## `fact_precipitacion_diaria`
+
+| Columna | Tipo | Descripción | Origen |
+|---|---|---|---|
+| `fecha_id` | INTEGER | Llave al día en `dim_fecha`. | `ideam_precipitacion_diaria.fecha`. |
+| `codigo_estacion` | VARCHAR | Llave a `dim_estacion`. | `ideam_precipitacion_diaria.codigo_estacion`. |
+| `precipitacion_mm` | DOUBLE | Precipitación diaria reportada en milímetros. | `ideam_precipitacion_diaria.precipitacion_mm`. |
+| `n_observaciones` | INTEGER | Cantidad de observaciones que componen el dato diario. | `ideam_precipitacion_diaria.n_observaciones`. |
